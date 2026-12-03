@@ -140,13 +140,16 @@ loop.add_signal_handler(signal.SIGTERM, loop.stop)
 
 ### update_yt_dlp()
 
-Always called on startup before doing anything else:
+Called on startup before doing anything else, and again daily at **03:00 UTC** from `daily_cleanup()`
+(run via `asyncio.to_thread` so the event loop keeps serving):
 
 ```python
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-U", "yt-dlp"])
 ```
 
-This ensures `yt-dlp` is always the latest version. If yt-dlp's upstream site parsers change, the next restart will pick up the fix automatically.
+This ensures `yt-dlp` stays close to the latest version. If yt-dlp's upstream site parsers change, the
+next start or the next 03:00 UTC pass picks up the fix automatically — no restart required (the
+start-only version was the cause of a 107-day-stale build on 2026-12-04).
 
 ### clean_url()
 

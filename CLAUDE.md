@@ -37,6 +37,9 @@ It sleeps until **03:00 UTC** (= 11:00 Beijing; the README's "3:00 AM" means UTC
 deletes files older than 24h in `download_dir`. Dotfiles are skipped on purpose, and that is the only
 reason `.archive.txt` survives.
 
+**The same wake-up also updates yt-dlp** (`await asyncio.to_thread(update_yt_dlp)`). This loop is the
+only thing that refreshes the parser on a long-lived process — see the runtime note below.
+
 `.archive.txt` is yt-dlp's download archive (dedup). Deleting the videos does **not** clear it, so a
 deleted link re-sent to the bot downloads nothing. If a file must be re-fetchable, strip its line
 from the archive first.
@@ -78,8 +81,10 @@ is a restart, not a redeploy.
 
 ## Runtime behaviour worth knowing
 
-- **yt-dlp self-updates on every start** (`downloader.update_yt_dlp()`), so a restart can change
-  download behaviour with no repo change. It is also why site breakage usually clears with a restart.
+- **yt-dlp self-updates on every start and again daily at 03:00 UTC** (`update_yt_dlp()`), so a
+  restart can change download behaviour with no repo change. The daily pass exists because the
+  process never restarts itself: before 2026-12-04 the update was start-only, and a 107-day-old
+  build was still parsing X links. Site breakage now clears within a day without a restart.
 - `requirements.txt` pins `yt-dlp[default]`: the extra brings in `curl_cffi` for TLS-fingerprint
   impersonation, which some sites require.
 - Downloads are deduped through `--download-archive`. Concurrent downloads are capped by

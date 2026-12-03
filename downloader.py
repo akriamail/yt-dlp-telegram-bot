@@ -59,12 +59,16 @@ def build_cmd(url: str, download_dir: str, limit_rate: str) -> list[str]:
 
 # ── 异步下载 + 进度回调 ────────────────────────────────────────────────────
 async def daily_cleanup(download_dir: str):
-    """每天凌晨 3:00 清理超过 24 小时的下载文件"""
+    """每天凌晨 3:00 更新 yt-dlp，并清理超过 24 小时的下载文件"""
     while True:
         now = time.time()
         # 距下次凌晨 3 点的秒数
         seconds_to_3am = (86400 - (now % 86400) + 3 * 3600) % 86400
         await asyncio.sleep(seconds_to_3am)
+
+        # 进程常驻且不会自我重启，只在启动时更新会让解析器一直停在装机版本
+        # （2026-12-04 实测停在 2026.08.19，跑了 107 天）。每天补一次。
+        await asyncio.to_thread(update_yt_dlp)
 
         cutoff = time.time() - 86400
         deleted = 0
