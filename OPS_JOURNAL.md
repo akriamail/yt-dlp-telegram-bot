@@ -50,4 +50,24 @@ await asyncio.to_thread(update_yt_dlp)
 错误从 `Video #1 is unavailable` 变成 `No video could be found in this tweet`；
 `cdn.syndication.twimg.com/tweet-result?id=...` 返回 `{"__typename":"TweetTombstone"}`。
 即该推文对**未登录**访问不可见（已删 / 受限 / 敏感内容需登录），公共 API 拿不到媒体。
-要走 cookies 路径（见上「遗留」），或者确认该推文在登录态浏览器里是否还在。
+要走 cookies 路径（见下），或者确认该推文在登录态浏览器里是否还在。
+
+随后 cookies 支持版本 `2b92078` 也已部署：`git pull` 快进 + 重启，启动日志正常
+（`✅ yt-dlp 已更新`、RC login OK），无异常。`cookies.txt` 尚未上传、`COOKIES_FILE`
+未配置，因此该功能目前处于**待主人启用**状态，现有下载行为不变。
+
+### cookie 已启用，该推文可下载（同日收尾）
+
+- 主人本机 Chrome 已登录 x.com，用 `browser_cookie3`（macOS 走钥匙串解密 Chrome Safe Storage）
+  导出 Netscape 格式，得 68 条 / 13 域，`auth_token` 与 `ct0` 均在。
+- 上传到 `/opt/yt-dlp-bot/cookies.txt`，`chmod 600`，`.env` 写入
+  `COOKIES_FILE=/opt/yt-dlp-bot/cookies.txt`，重启服务。
+- 带 cookie 探测：`yani 🌸🌷 ... | 369.592 s | 720x1280`，媒体可见。
+  格式表含 `http-2176`（720x1280，约 95.9 MiB，带音轨），命中现有 `-f` 的 `best[ext=mp4]` 回退。
+- **结论**：不是解析器问题，是登录态问题；`--cookies` 到位后正常。
+- **过期处理**：X 端登录失效就重新导出一次 `cookies.txt` 覆盖上传，无需改代码。
+- **有效期**（本份实测）：`auth_token` / `ct0` 均到 **2027-02-21**；文件里另有少量
+  已于 2026-07-13 过期的 cookie，属于无关键（yt-dlp 会自行丢弃）。
+  `cookies.txt` 是静态文件，**不会自动续期**；在 X 上登出任一设备、改密码或触发安全校验
+  都会让 `auth_token` 立即作废，早于到期日。公开内容不受影响，只有需登录的内容会重新报
+  `Video #1 is unavailable` / `No video could be found`。
