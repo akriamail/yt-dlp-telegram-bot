@@ -73,6 +73,7 @@ must stay placeholders.
 | `TG_TOKEN` / `ALLOWED_USER_ID` | Telegram bot; only that user id is served |
 | `RC_SERVER` / `RC_USER_ID` / `RC_TOKEN` / `RC_CHANNEL` | Rocket.Chat, authenticated by a **Personal Access Token**, not a password. `RC_CHANNEL` accepts a name, username or room id, DMs included |
 | `DOWNLOAD_DIR` / `LIMIT_RATE` / `MAX_CONCURRENT` | default `./downloads`, `15M`, `2` |
+| `COOKIES_FILE` | optional Netscape `cookies.txt`, passed as `--cookies`. Needed for login-gated X/Twitter media. Missing file → warning only, download proceeds without cookies |
 | `WEBDAV_USER` / `WEBDAV_PASS` / `WEBDAV_PORT` | read by `setup_webdav.sh`; default port 8081 |
 
 `main.py` starts TG, RC or both depending on what is configured. With RC in play both bots share one
@@ -94,7 +95,7 @@ is a restart, not a redeploy.
 
 - **X/Twitter cookie automation** (`twikit`, login-and-scrape) was tried and **reverted** (`cebae3a`)
   — it never worked and the dependency was heavy. The agreed path is a user-exported `cookies.txt`
-  passed via `--cookies`. Do not reintroduce it.
+  passed via `--cookies`, wired through `COOKIES_FILE` in `build_cmd()`. Do not reintroduce it.
 - `setup_webdav.sh` and `install.sh` are the only install paths; both are meant to be re-runnable.
 
 ## Hard rules

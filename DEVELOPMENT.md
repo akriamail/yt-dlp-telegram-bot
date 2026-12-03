@@ -174,6 +174,7 @@ Constructs the shell command. Key flags:
 | `--newline` | — | stdout progress on separate lines (parsing requirement) |
 | `--no-mtime` | — | Don't set file modification time (simplifies NAS sync) |
 | `--exec chmod 755` | — | Fix permissions for NAS compatibility |
+| `--cookies` | `$COOKIES_FILE` | Only when set **and the file exists**; needed for login-gated X media. Missing file logs a warning and the download proceeds without cookies |
 
 ### run_download()
 

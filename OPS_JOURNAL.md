@@ -34,12 +34,20 @@ await asyncio.to_thread(update_yt_dlp)
 - 更新的是 venv 里的包，`build_cmd()` 每次都重新 exec `yt-dlp`，所以下一单立即生效；
   正在跑的下载已经 import 完模块，不受影响。
 
-**遗留（未修，等主人决定）**：
+**配套修复：`--cookies` 支持（同日）**
 
-- `build_cmd()` **没有 `--cookies` 参数**，与 AGENTS.md 里"X 走 cookies.txt"的既定方案不符。
-  若重启并更新后仍报 `Video #1 is unavailable`，则大概率是登录态才可见的内容，
-  届时需要补 `--cookies`（Class B）并由主人导出 cookies.txt。
+- `build_cmd()` 现在读 `COOKIES_FILE`：文件存在 → 追加 `--cookies <path>`；不存在 → 只告警并照常下载。
+- `.env.example` 增加 `COOKIES_FILE=`，`.gitignore` 增加 `cookies.txt`（凭证不入库）。
+- 主人需从已登录浏览器导出 Netscape 格式 `cookies.txt` 放到 `/opt/yt-dlp-bot/`，
+  在 `.env` 里写绝对路径，重启后生效。
 - 本次修复**必须重启一次**才会加载（以及顺带把 2026.08.19 拉到现在）。
 
-**验证**：改完后需在 VPS 上 `git pull --ff-only && systemctl restart yt-dlp-bot`，
-启动日志应出现 `✅ yt-dlp 已更新`，并用 `.venv/bin/python -m yt_dlp --version` 核对版本。
+**验证（已完成）**：VPS `git pull --ff-only` 到 `8ddc2a0` 后重启，启动日志
+`🔄 检查 yt-dlp 更新...` → `Successfully installed yt-dlp-2026.11.23` → `✅ yt-dlp 已更新`；
+`.venv/bin/python -m yt_dlp --version` = `2026.11.23`，服务 `active`。自更新链路确认可用。
+
+**但那条推文仍然下不了，且不是解析器版本问题**：用 2026.11.23 直接探测，
+错误从 `Video #1 is unavailable` 变成 `No video could be found in this tweet`；
+`cdn.syndication.twimg.com/tweet-result?id=...` 返回 `{"__typename":"TweetTombstone"}`。
+即该推文对**未登录**访问不可见（已删 / 受限 / 敏感内容需登录），公共 API 拿不到媒体。
+要走 cookies 路径（见上「遗留」），或者确认该推文在登录态浏览器里是否还在。

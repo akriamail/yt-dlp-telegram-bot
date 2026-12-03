@@ -38,7 +38,7 @@ def clean_url(url: str) -> str:
 def build_cmd(url: str, download_dir: str, limit_rate: str) -> list[str]:
     """构建 yt-dlp 命令"""
     archive = os.path.join(download_dir, ".archive.txt")
-    return [
+    cmd = [
         "yt-dlp",
         "--user-agent",
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -53,8 +53,21 @@ def build_cmd(url: str, download_dir: str, limit_rate: str) -> list[str]:
         "--newline",
         "--no-mtime",
         "--exec", "chmod 755 {}",
-        clean_url(url),
     ]
+
+    # 需要登录才可见的内容（X 的敏感/受保护推文）走主人导出的 cookies.txt
+    cookies_file = os.getenv("COOKIES_FILE", "").strip()
+    if cookies_file:
+        if os.path.isfile(cookies_file):
+            cmd += ["--cookies", cookies_file]
+        else:
+            logger.warning(
+                "COOKIES_FILE 指向的文件不存在: %s（本次不带 cookie 下载）",
+                cookies_file,
+            )
+
+    cmd.append(clean_url(url))
+    return cmd
 
 
 # ── 异步下载 + 进度回调 ────────────────────────────────────────────────────
